@@ -54,6 +54,11 @@ struct TMTL2App: App {
                 )
             }
         }
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("New Wisdom") { Compose.shared.open() }.keyboardShortcut("n")
+            }
+        }
     }
 
     /// Parses our tmtl2:// URLs and posts the same NotificationCenter events,
@@ -63,6 +68,10 @@ struct TMTL2App: App {
         guard let host = url.host else { return }
 
         switch host {
+        case "compose":
+            // tmtl2://compose (widget) → Add Wisdom with the keyboard up
+            Compose.shared.open()
+
         case "post":
             // tmtl2://post/<postId> → My Posts
             if let postId = url.pathComponents.dropFirst().first {

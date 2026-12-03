@@ -7,6 +7,7 @@ struct PostsListView: View {
     let posts: [WisdomEntry]
     @Binding var highlightedIDs: Set<String>
     let openURL: OpenURLAction
+    @State private var editing: WisdomEntry?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -48,6 +49,13 @@ struct PostsListView: View {
                                 .buttonStyle(PlainButtonStyle())
 
                                 Spacer()
+
+                                Button { editing = entry } label: {
+                                    Image(systemName: "pencil").font(.callout).padding(.horizontal, 4)
+                                }
+                                .foregroundColor(.gray)
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Edit post")
                             }
                             .padding(.horizontal)
                             .padding(.bottom, 8)
@@ -63,11 +71,16 @@ struct PostsListView: View {
                         .onTapGesture {
                             navigateToPost(entry.id)
                         }
+                        .contextMenu {
+                            Button { editing = entry } label: { Label("Edit", systemImage: "pencil") }
+                            Button { Clipboard.copy(entry.text) } label: { Label("Copy", systemImage: "doc.on.doc") }
+                        }
                         .id(entry.id)
                     }
                 }
                 .padding(.bottom, 150)
             }
+            .sheet(item: $editing) { EditWisdomView(entry: $0) }
             // Guarded scroll-to-top on manual My Posts tap
             .onReceive(NotificationCenter.default.publisher(for: .didTapMyPostsTabManual)) { _ in
                 // defer so CommentsView can set its flag first

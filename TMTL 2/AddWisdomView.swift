@@ -13,6 +13,7 @@ struct AddWisdomView: View {
     @State private var showErrorAlert: Bool = false
     @FocusState private var editorFocused: Bool
     @StateObject private var dictation = Dictation()
+    @ObservedObject private var compose = Compose.shared
     
     // ← NEW: track whether a save request is in flight
     @State private var isSaving: Bool = false
@@ -48,7 +49,9 @@ struct AddWisdomView: View {
                 contentArea
             }
             .padding()
+            .readableColumn()
         }
+        .onReceive(compose.$pending) { if $0 { startWriting() } }
         .onTapGesture { editorFocused = false }
         .alert(isPresented: $showErrorAlert) {
             Alert(
@@ -85,8 +88,7 @@ struct AddWisdomView: View {
     
     private var editorFormView: some View {
         VStack(spacing: 16) {
-            FilteredTextEditor(text: $wisdomText)
-                .focused($editorFocused)
+            FilteredTextEditor(text: $wisdomText, focus: $editorFocused)
                 .frame(height: 200)
                 .padding(.horizontal)
             
@@ -126,10 +128,11 @@ struct AddWisdomView: View {
             .disabled(
                 !canSubmit
                 || isWipeDay
-                || wisdomText.isEmpty
+                || wisdomText.tidied.isEmpty
                 || wisdomText.count > maxChars
                 || isSaving    // ← Prevent taps while already saving
             )
+            .keyboardShortcut(.return, modifiers: .command)
             .foregroundColor(.white)
             .padding(.horizontal, 30)
             .padding(.vertical, 12)
@@ -146,6 +149,15 @@ struct AddWisdomView: View {
         }
     }
     
+    /// The tab switch has to land before the keyboard can come up.
+    private func startWriting() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            editorFocused = true
+            compose.pending = false
+        }
+    }
+
     private func append(_ text: String) {
         wisdomText = wisdomText.isEmpty ? text : wisdomText + "\n" + text
     }

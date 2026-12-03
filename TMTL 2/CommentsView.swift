@@ -65,24 +65,23 @@ struct CommentsView: View {
             
             // ── Input Bar ──
             HStack(spacing: 12) {
-                FilteredTextEditor(text: $newComment, placeholder: "Add a comment…")
+                FilteredTextEditor(text: $newComment, placeholder: "Add a comment…", focus: $commentFieldFocused)
                     .frame(height: 40)
                     .cornerRadius(6)
                     .overlay(
                         RoundedRectangle(cornerRadius: 6)
                             .stroke(Color.white.opacity(0.6), lineWidth: 1)
                     )
-                    .focused($commentFieldFocused)
                 
                 Button("Send") {
-                    vm.post(text: newComment)
+                    vm.post(text: newComment.tidied)
                     let key = "lastSeenComments_\(wisdom.id)"
                     let seen = UserDefaults.standard.integer(forKey: key)
                     UserDefaults.standard.set(seen + 1, forKey: key)
                     newComment = ""
                     commentFieldFocused = false
                 }
-                .disabled(newComment.isEmpty)
+                .disabled(newComment.tidied.isEmpty)
                 .foregroundColor(newComment.isEmpty ? .gray : .white)
             }
             .padding()

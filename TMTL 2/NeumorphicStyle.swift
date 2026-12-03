@@ -19,6 +19,11 @@ struct Neumorphic: ViewModifier {
     }
 }
 extension View {
+    /// Keeps text a comfortable width on Mac and iPad.
+    func readableColumn() -> some View {
+        frame(maxWidth: 660).frame(maxWidth: .infinity)
+    }
+
     func neumorphic(cornerRadius: CGFloat = 10,
                     baseColor: Color = Color(red:0.12, green:0.12, blue:0.13)) -> some View {
         modifier(Neumorphic(cornerRadius: cornerRadius, baseColor: baseColor))

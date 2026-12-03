@@ -63,7 +63,7 @@ struct TMTL2Page: View {
         .padding(12)
         .background(Color.gray.opacity(0.25), in: RoundedRectangle(cornerRadius: 8))
         .padding(.horizontal)
-        .padding(.bottom, 8)
+        .padding(.bottom, 32) // the feed's search button is offset up into this gap
     }
 
     @State private var hasLoadedOnce = false
@@ -157,6 +157,7 @@ struct TMTL2Page: View {
                     )
                 }
             }
+            .readableColumn()
             .contentShape(Rectangle())
             .simultaneousGesture(
                 TapGesture().onEnded {

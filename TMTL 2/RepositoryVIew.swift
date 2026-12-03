@@ -213,6 +213,7 @@ struct RepositoryView: View {
                                 }
                             }
                         }
+                        .padding(.horizontal, 16)
                     }
                 }
                 .padding(.bottom, 80)

@@ -44,6 +44,7 @@ struct MyPostsView: View {
                         openURL: customOpenURL
                     )
                 }
+                .readableColumn()
             }
             .contentShape(Rectangle())
             .simultaneousGesture(TapGesture().onEnded {
@@ -133,6 +134,7 @@ struct MyPostsView: View {
                     Spacer()
                 }
             }
+            .readableColumn()
         }
         .onAppear {
             FirestoreService.shared.fetchTopLastMonthEntries(limit: 3) { result in

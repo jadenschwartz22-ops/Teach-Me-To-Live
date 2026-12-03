@@ -120,6 +120,11 @@ completion(.success(entries))
 }
 }
 
+// MARK: – Edit own wisdom (rules allow the author to change only the text of a live post)
+func editWisdom(_ id: String, text: String, completion: @escaping (Error?) -> Void) {
+db.collection("wisdom").document(id).updateData(["text": text.tidied], completion: completion)
+}
+
 // MARK: – Add Wisdom Entry
 func addWisdom(
 _ text: String,
@@ -129,7 +134,7 @@ completion: @escaping (_ docID: String?, _ error: Error?) -> Void
 // 24 hr TTL on deleteAt
 let ttlExpiry = expiresAt.addingTimeInterval(24 * 3600)
 let data: [String: Any] = [
-"text": text,
+"text": text.tidied,
 "authorId": Auth.auth().currentUser!.uid,
 "createdAt":  FieldValue.serverTimestamp(),
 "expiresAt":  Timestamp(date: expiresAt),

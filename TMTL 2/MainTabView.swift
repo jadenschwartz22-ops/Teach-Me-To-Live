@@ -2,7 +2,7 @@
 import SwiftUI
 import UIKit
 struct MainTabView: View {
-    @State private var selection: Int = 0
+    @State private var selection: Int = Compose.shared.pending ? 2 : 0
     @ObservedObject private var notifications = NotificationAccess.shared
     var body: some View {
         ZStack {
@@ -15,6 +15,15 @@ struct MainTabView: View {
                 .edgesIgnoringSafeArea(.bottom)
         }
         .task { await notifications.refresh() }
+#if targetEnvironment(macCatalyst)
+        .preferredColorScheme(.dark)
+        .onAppear {
+            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                scene.sizeRestrictions?.minimumSize = CGSize(width: 520, height: 700)
+                scene.titlebar?.titleVisibility = .hidden
+            }
+        }
+#endif
         .alert("Get a ping when someone shares wisdom", isPresented: $notifications.showWhy) {
             Button("Continue") { Task { await notifications.request() } }
         }
@@ -49,27 +58,15 @@ struct CustomTabBarController: UIViewControllerRepresentable {
         // Ensure the controller's root view is black
         tabBarController.view.backgroundColor = .black
 
-        // ── Observe “switchToRepositoryTab” and switch to tab index 1
-        NotificationCenter.default.addObserver(
-            forName: .switchToRepositoryTab,
-            object: nil,
-            queue: .main
-        ) { _ in
-            print("🛠 CustomTabBarController: received switchToRepositoryTab → selecting tab index 1")
-            UIView.performWithoutAnimation {
-                tabBarController.selectedIndex = 1
-                tabBarController.view.layoutIfNeeded()
-            }
-        }
-
-        NotificationCenter.default.addObserver(
-            forName: .switchToMyPostsTab,
-            object: nil,
-            queue: .main
-        ) { _ in
-            UIView.performWithoutAnimation {
-                tabBarController.selectedIndex = 3
-                tabBarController.view.layoutIfNeeded()
+        // Programmatic tab switches. The binding moves too, or the next SwiftUI update snaps the tab back.
+        let coordinator = context.coordinator
+        for (name, index) in [(Notification.Name.switchToRepositoryTab, 1), (.switchToAddWisdomTab, 2), (.switchToMyPostsTab, 3)] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                UIView.performWithoutAnimation {
+                    tabBarController.selectedIndex = index
+                    tabBarController.view.layoutIfNeeded()
+                }
+                coordinator.parent.selection = index
             }
         }
 
@@ -88,6 +85,9 @@ struct CustomTabBarController: UIViewControllerRepresentable {
         // Repository tab: host your repo page in a NavigationStack with a black background
         let repoRoot = NavigationStack {
             TMTL2Page()
+#if targetEnvironment(macCatalyst)
+                .toolbar(.hidden, for: .navigationBar)
+#endif
         }
         .ignoresSafeArea(.all, edges: .all)
         .background(Color.black)
@@ -196,8 +196,8 @@ struct CustomTabBarController: UIViewControllerRepresentable {
             didSelect viewController: UIViewController
         ) {
             UIView.performWithoutAnimation {
-                let previous = parent.selection
                 let current  = tabBarController.selectedIndex
+                let previous = parent.selection
                 parent.selection = current
 
                 // If “Repository” (1) was tapped again

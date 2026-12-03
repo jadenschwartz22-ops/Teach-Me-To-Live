@@ -27,10 +27,11 @@ struct WelcomeView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             
+            GeometryReader { window in
             VStack {
-                // ── Push content down by 50% of screen height ──
+                // ── Messages start 40% down the window ──
                 Spacer()
-                    .frame(height: UIScreen.main.bounds.height * 0.4)
+                    .frame(height: window.size.height * 0.4)
                 
                 // ── Messages area ──
                 VStack(spacing: 30) {
@@ -63,6 +64,8 @@ struct WelcomeView: View {
                 
                 // ── Fill remaining space below ──
                 Spacer()
+            }
+            .readableColumn()
             }
             
             // ── Show rain emitter if triggered ──
