@@ -144,7 +144,7 @@ struct RepositoryView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundColor(.yellow)
                     Spacer()
-                    Text("\(entry.createdAt.formatted(.dateTime.month(.abbreviated).day())) · \(entry.score) ⚡")
+                    Text("\(entry.createdAt.formatted(.dateTime.month(.abbreviated).day())) · \(Image(systemName: "arrow.up")) \(entry.score)")
                         .font(.caption)
                         .foregroundColor(.gray)
                 }

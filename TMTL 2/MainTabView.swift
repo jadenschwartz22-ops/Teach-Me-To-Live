@@ -94,7 +94,7 @@ struct CustomTabBarController: UIViewControllerRepresentable {
         let repoVC = UIHostingController(rootView: repoRoot)
         repoVC.tabBarItem = UITabBarItem(
             title: "Repository",
-            image: UIImage(systemName: "bolt.circle"),
+            image: UIImage(systemName: "books.vertical"),
             tag: 1
         )
         repoVC.view.backgroundColor = .black

@@ -88,7 +88,7 @@ struct YearInReviewList: View {
                                     Text(date.formatted(.dateTime.month(.abbreviated).day()))
                                         .font(.caption).foregroundColor(.gray)
                                 }
-                                Text("\(item.score) ⚡").font(.caption.weight(.semibold)).foregroundColor(.yellow)
+                                Text("\(Image(systemName: "arrow.up")) \(item.score)").font(.caption.weight(.semibold)).foregroundColor(.yellow)
                             }
                             Text(item.text)
                                 .font(.custom("Palatino", size: 18)).foregroundColor(.white)
