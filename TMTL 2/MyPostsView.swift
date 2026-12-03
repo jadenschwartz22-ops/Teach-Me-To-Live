@@ -169,7 +169,7 @@ struct MyPostsView: View {
                     .font(.custom("Palatino", size: 17))
             }
             .tint(.indigo)
-            Text("New posts, the monthly top post, and your year in review.")
+            Text("New posts, the monthly top post, wipe reminders, and your year in review.")
                 .font(.caption)
                 .foregroundColor(.gray)
         }
